@@ -4,9 +4,9 @@
 
 Boundary Signal is the product identity for the Agent Assurance Lab engine. The Python package and repository keep their existing names for backwards compatibility while the 1.0 application moves to the Boundary Signal brand.
 
-[![CI](https://github.com/pedronavarro-labs/agent-assurance-lab/actions/workflows/agent-assurance.yml/badge.svg?color=e11d2e)](https://github.com/pedronavarro-labs/agent-assurance-lab/actions/workflows/agent-assurance.yml) [![Python](https://img.shields.io/badge/python-3.10%2B-e11d2e)](https://www.python.org/) [![License](https://img.shields.io/badge/license-MIT-101010)](LICENSE)
+[![CI](https://github.com/pedronavarro-labs/agent-assurance-lab/actions/workflows/agent-assurance.yml/badge.svg?color=e11d2e)](https://github.com/pedronavarro-labs/agent-assurance-lab/actions/workflows/agent-assurance.yml) [![Python](https://img.shields.io/badge/python-3.10%2B-e11d2e)](https://www.python.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-101010)](LICENSE)
 
-Deterministic assurance checks for AI agent tool definitions.
+Deterministic, local-first security assurance checks for AI agent and MCP (`tools/list`, `listChanged`) tool definitions.
 
 ![Agent Assurance Lab overview](images/agent-assurance-lab-overview.png)
 
@@ -17,8 +17,9 @@ The first MVP compares an approved tool manifest with an observed `tools/list` s
 ## Quick start
 
 ```bash
-python -m unittest discover -s tests
-PYTHONPATH=src python -m agent_assurance.cli \
+pip install -e '.[web,dev]'
+python3 -m unittest discover -s tests -v
+agent-assurance \
   --approved examples/approved.json \
   --observed examples/observed.json \
   --format text
@@ -136,6 +137,7 @@ The repository includes a composite action that verifies signed evidence before 
     public-key: security/approval-public.pem
     policy: security/policy.yml
     session: security/session.json
+    session-format: json # or agentreplay-jsonl
     report: agent-assurance.sarif
 ```
 
@@ -170,4 +172,19 @@ The example workflow in `.github/workflows/agent-assurance.yml` runs tests and a
 
 - `examples/list_changed_mid_session.json` demonstrates a changed tool definition after a `listChanged` event.
 - `examples/read_only_declared_write_effect.json` documents the boundary between declarations and runtime behavior.
-- See `docs/threat-model.md` for the interpretation of both cases.
+- See [`docs/threat-model.md`](docs/threat-model.md) for the interpretation of both cases.
+
+## Related open-source tooling
+
+Boundary Signal is part of an open-source suite for verifiable AI agent security under [`pedronavarro-labs`](https://github.com/pedronavarro-labs):
+
+- [`agentproof`](https://github.com/pedronavarro-labs/agentproof) — Agent Assurance Manifests (AAM) and static MCP config reviews in pull requests.
+- [`scopelens`](https://github.com/pedronavarro-labs/scopelens) — Least-privilege GitHub App permission reviews and static MCP checks.
+- [`agentreplay`](https://github.com/pedronavarro-labs/agentreplay) — Deterministic fault-injection simulator and action-trace evaluator for tool-using agents.
+
+## Contributing, Security & License
+
+- **Contributing:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development setup, test commands, and synthetic fixture guidelines.
+- **Security:** See [`SECURITY.md`](SECURITY.md) for vulnerability reporting and security-model boundaries.
+- **Changelog:** See [`CHANGELOG.md`](CHANGELOG.md) for release notes.
+- **License:** Released under the [MIT License](LICENSE).

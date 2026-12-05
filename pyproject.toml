@@ -5,13 +5,44 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agent-assurance-lab"
 version = "0.2.0"
-description = "Deterministic assurance checks for AI agent tool definitions."
+description = "Deterministic assurance checks for AI agent and MCP tool definitions."
 readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Pedro Navarro" }]
+keywords = [
+  "ai-agents",
+  "mcp",
+  "model-context-protocol",
+  "security",
+  "assurance",
+  "sarif",
+  "ed25519",
+  "policy",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
 requires-python = ">=3.10"
 dependencies = ["cryptography>=42", "PyYAML>=6"]
 
 [project.optional-dependencies]
 web = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "python-multipart>=0.0.9"]
+dev = ["httpx>=0.27"]
+
+[project.urls]
+Homepage = "https://github.com/pedronavarro-labs/agent-assurance-lab"
+Repository = "https://github.com/pedronavarro-labs/agent-assurance-lab"
+Issues = "https://github.com/pedronavarro-labs/agent-assurance-lab/issues"
+Changelog = "https://github.com/pedronavarro-labs/agent-assurance-lab/blob/main/CHANGELOG.md"
 
 [project.scripts]
 agent-assurance = "agent_assurance.cli:main"
