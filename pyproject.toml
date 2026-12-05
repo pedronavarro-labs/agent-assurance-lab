@@ -10,10 +10,15 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["cryptography>=42", "PyYAML>=6"]
 
+[project.optional-dependencies]
+web = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "python-multipart>=0.0.9"]
+
 [project.scripts]
 agent-assurance = "agent_assurance.cli:main"
 agent-assurance-evidence = "agent_assurance.evidence_cli:main"
 agent-assurance-dashboard = "agent_assurance.dashboard:main"
+agent-assurance-demo = "agent_assurance.demo:main"
+agent-assurance-web = "agent_assurance.webapp:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

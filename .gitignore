@@ -6,3 +6,4 @@ build/
 *.pem
 *.sarif
 report.html
+.agent-assurance/

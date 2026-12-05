@@ -1,4 +1,10 @@
-# Agent Assurance Lab
+# Boundary Signal
+
+> Verifiable boundaries for AI agents.
+
+Boundary Signal is the product identity for the Agent Assurance Lab engine. The Python package and repository keep their existing names for backwards compatibility while the 1.0 application moves to the Boundary Signal brand.
+
+[![CI](https://github.com/pedronavarro-labs/agent-assurance-lab/actions/workflows/agent-assurance.yml/badge.svg?color=e11d2e)](https://github.com/pedronavarro-labs/agent-assurance-lab/actions/workflows/agent-assurance.yml) [![Python](https://img.shields.io/badge/python-3.10%2B-e11d2e)](https://www.python.org/) [![License](https://img.shields.io/badge/license-MIT-101010)](LICENSE)
 
 Deterministic assurance checks for AI agent tool definitions.
 
@@ -19,6 +25,32 @@ PYTHONPATH=src python -m agent_assurance.cli \
 ```
 
 The example intentionally fails because the observed snapshot contains a changed `read_file` definition and an unexpected `delete_file` tool. Use `--format json`, `--format sarif`, or `--format html --output report.html` for machine-readable and human-readable reports.
+
+### Interactive demo
+
+Run a local, zero-network demo with three preloaded scenarios:
+
+```bash
+pip install -e .
+agent-assurance-demo
+```
+
+Open <http://127.0.0.1:8787> and try the clean surface, static drift, and undeclared runtime write cases. The demo is intentionally local so manifests and session evidence never leave your machine.
+
+### 1.0 web application (alpha)
+
+The 1.0 foundation adds a typed FastAPI service, OpenAPI documentation, validated analysis requests, and a local SQLite run history:
+
+```bash
+pip install -e '.[web]'
+agent-assurance-web
+```
+
+API documentation is available at <http://127.0.0.1:8787/api/docs>. The first operational endpoints are `/api/v1/health`, `/api/v1/runs` and `/api/v1/runs/{id}`. This keeps the security engine reusable for a future React or desktop client while preserving the local-first deployment model.
+
+The product decisions behind the 1.0 console are documented in [`docs/product-inspirations.md`](docs/product-inspirations.md).
+
+The complete five-minute product walkthrough is in [`docs/demo-runbook.md`](docs/demo-runbook.md), and the launch copy for GitHub and LinkedIn is in [`docs/launch-kit.md`](docs/launch-kit.md).
 
 ## Policy checks
 
@@ -69,6 +101,10 @@ The repository includes two negative controls: static tool-surface drift and a r
 
 The complete scenario matrix is documented in [`docs/benchmark.md`](docs/benchmark.md). It is designed to run locally and in CI without network access or live agent execution.
 
+![Attack story](docs/attack-story.svg)
+
+The visual version of the scenario is available in [`docs/attack-story.svg`](docs/attack-story.svg).
+
 ## Signed approval evidence
 
 Approval evidence uses Ed25519 signatures. Keep the private key outside the repository and publish only the evidence bundle or the public key.
@@ -116,6 +152,13 @@ The example workflow in `.github/workflows/agent-assurance.yml` runs tests and a
 - Session evidence produces a timeline and detects undeclared runtime effects.
 - Local HTML reports can be served with `agent-assurance-dashboard --report report.html`.
 - No network access and no runtime agent execution.
+
+## 60-second tour
+
+1. Start the interactive demo and select **Added tool + changed schema**.
+2. Inspect the fingerprint and policy findings.
+3. Run `./scripts/attack-demo.sh` to reproduce the two negative controls.
+4. Add the composite action to CI and upload the SARIF report to Code Scanning.
 
 ## Roadmap
 
