@@ -8,6 +8,7 @@ from typing import Any
 
 import yaml
 
+from . import __version__
 from .compare import compare_documents
 from .agentreplay import load_agentreplay_jsonl
 from .evidence import build_evidence, verify_signed_evidence
@@ -66,7 +67,19 @@ def _sarif(result: dict[str, Any]) -> dict[str, Any]:
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
-        "runs": [{"tool": {"driver": {"name": "agent-assurance", "rules": list(rules.values())}}, "results": sarif_results}],
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "agent-assurance",
+                        "version": __version__,
+                        "informationUri": "https://github.com/pedronavarro-labs/agent-assurance-lab",
+                        "rules": list(rules.values()),
+                    }
+                },
+                "results": sarif_results,
+            }
+        ],
     }
 
 
@@ -132,7 +145,9 @@ def main() -> int:
         if args.session:
             session = _load_session(args.session, args.session_format)
             session_result = analyze_session(approved, session)
+            merged_signals = list(dict.fromkeys(result.get("signals", []) + session_result["comparison"].get("signals", [])))
             result.update({
+                "signals": merged_signals,
                 "runtimeFindings": session_result["runtimeFindings"],
                 "timeline": session_result["timeline"],
             })

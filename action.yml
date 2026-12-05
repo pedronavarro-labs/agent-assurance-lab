@@ -17,8 +17,12 @@ inputs:
     description: Optional YAML policy file.
     required: false
   session:
-    description: Optional session evidence JSON file.
+    description: Optional session evidence JSON or JSONL file.
     required: false
+  session-format:
+    description: Session evidence format ('json' or 'agentreplay-jsonl').
+    required: false
+    default: json
   report:
     description: SARIF report output path.
     required: false
@@ -36,7 +40,7 @@ runs:
         python-version: '3.12'
     - name: Install Agent Assurance
       shell: bash
-      run: python -m pip install .
+      run: python -m pip install "${{ github.action_path }}"
     - name: Run Agent Assurance
       shell: bash
       run: |
@@ -48,5 +52,7 @@ runs:
         if [ -n "${{ inputs.evidence }}" ]; then args+=(--evidence "${{ inputs.evidence }}"); fi
         if [ -n "${{ inputs.public-key }}" ]; then args+=(--public-key "${{ inputs.public-key }}"); fi
         if [ -n "${{ inputs.policy }}" ]; then args+=(--policy "${{ inputs.policy }}"); fi
-        if [ -n "${{ inputs.session }}" ]; then args+=(--session "${{ inputs.session }}"); fi
+        if [ -n "${{ inputs.session }}" ]; then
+          args+=(--session "${{ inputs.session }}" --session-format "${{ inputs.session-format }}")
+        fi
         agent-assurance "${args[@]}"

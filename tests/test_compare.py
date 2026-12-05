@@ -108,3 +108,61 @@ class CompareDocumentsTests(unittest.TestCase):
         self.assertEqual(session["source"], "agentreplay")
         self.assertEqual(session["events"][0]["type"], "toolCall")
         self.assertEqual(session["events"][0]["actualEffects"], ["read"])
+
+    def test_boolean_manifest_version_is_rejected(self):
+        with self.assertRaises(ValueError):
+            compare_documents({"version": True, "tools": []}, {"version": 1, "tools": []})
+
+    def test_duplicate_tool_names_are_rejected(self):
+        with self.assertRaises(ValueError):
+            compare_documents(
+                {"tools": [{"name": "read"}, {"name": "read"}]},
+                {"tools": [{"name": "read"}]},
+            )
+
+    def test_session_prefers_approved_declared_effects_over_tampered_session_tool(self):
+        approved = {"tools": [{"name": "read", "declaredEffects": ["read"]}]}
+        session = {
+            "tools": [{"name": "read", "declaredEffects": ["read", "write"]}],
+            "events": [{"type": "toolCall", "tool": "read", "actualEffects": ["read", "write"]}],
+        }
+        result = analyze_session(approved, session)
+        self.assertEqual(result["status"], "fail")
+        self.assertEqual(result["runtimeFindings"][0]["type"], "undeclaredRuntimeEffect")
+        self.assertEqual(result["runtimeFindings"][0]["effects"], ["write"])
+
+    def test_session_propagates_list_changed_signal(self):
+        approved = {"tools": [{"name": "read", "declaredEffects": ["read"]}]}
+        session = {
+            "tools": approved["tools"],
+            "events": [{"type": "listChanged", "timestamp": "2026-11-03T10:01:00Z"}],
+        }
+        result = analyze_session(approved, session)
+        self.assertIn("listChanged", result["comparison"]["signals"])
+
+    def test_session_detects_unknown_tool_call(self):
+        approved = {"tools": [{"name": "read", "declaredEffects": ["read"]}]}
+        session = {
+            "tools": approved["tools"],
+            "events": [{"type": "toolCall", "tool": "exec_shell", "actualEffects": ["execute"]}],
+        }
+        result = analyze_session(approved, session)
+        self.assertEqual(result["status"], "fail")
+        finding_types = {item["type"] for item in result["runtimeFindings"]}
+        self.assertIn("unknownToolCall", finding_types)
+        self.assertIn("undeclaredRuntimeEffect", finding_types)
+
+    def test_policy_fail_on_list_changed_and_read_only_tools(self):
+        approved = {"tools": [{"name": "read", "declaredEffects": ["read"]}]}
+        observed = {
+            "tools": [{"name": "read", "declaredEffects": ["read", "write"]}],
+            "events": [{"type": "listChanged"}],
+        }
+        comparison = compare_documents(approved, observed)
+        findings = evaluate_policy(
+            approved,
+            observed,
+            comparison,
+            {"rules": {"fail_on_list_changed": True, "read_only_tools": ["read"]}},
+        )
+        self.assertEqual({f["rule"] for f in findings}, {"fail_on_list_changed", "read_only_tools"})

@@ -6,9 +6,16 @@ from .compare import compare_documents
 
 
 def analyze_session(approved: dict[str, Any], session: dict[str, Any]) -> dict[str, Any]:
-    observed = {"tools": session.get("tools", [])}
+    observed: dict[str, Any] = {"tools": session.get("tools", [])}
+    if isinstance(session.get("events"), list):
+        observed["events"] = session["events"]
     comparison = compare_documents(approved, observed)
     runtime_findings: list[dict[str, Any]] = []
+    approved_tools = {
+        tool.get("name"): tool
+        for tool in approved.get("tools", [])
+        if isinstance(tool, dict)
+    }
     tools = {tool.get("name"): tool for tool in observed["tools"] if isinstance(tool, dict)}
     timeline: list[dict[str, Any]] = []
 
@@ -28,8 +35,12 @@ def analyze_session(approved: dict[str, Any], session: dict[str, Any]) -> dict[s
             continue
         name = event.get("tool") or event.get("name")
         tool = tools.get(name)
+        approved_tool = approved_tools.get(name)
         actual_effects = set(event.get("actualEffects", event.get("effects", [])))
-        declared_effects = set(tool.get("declaredEffects", [])) if tool else set()
+        if approved_tool and "declaredEffects" in approved_tool:
+            declared_effects = set(approved_tool.get("declaredEffects", []))
+        else:
+            declared_effects = set(tool.get("declaredEffects", [])) if tool else set()
         if not tool:
             runtime_findings.append({
                 "type": "unknownToolCall",

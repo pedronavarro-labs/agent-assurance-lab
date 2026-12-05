@@ -59,7 +59,12 @@ def _tool_map(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
 def compare_documents(approved: dict[str, Any], observed: dict[str, Any]) -> dict[str, Any]:
     approved_version = approved.get("version", 1)
     observed_version = observed.get("version", 1)
-    if not isinstance(approved_version, int) or not isinstance(observed_version, int):
+    if (
+        isinstance(approved_version, bool)
+        or not isinstance(approved_version, int)
+        or isinstance(observed_version, bool)
+        or not isinstance(observed_version, int)
+    ):
         raise ValueError("Manifest version must be an integer")
     approved_tools = _tool_map(approved)
     observed_tools = _tool_map(observed)

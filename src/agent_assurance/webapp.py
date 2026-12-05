@@ -53,18 +53,21 @@ class RunStore:
 
 def analyze(payload: AnalysisRequest) -> tuple[dict[str, Any], int]:
     result = compare_documents(payload.approved, payload.observed)
+    if payload.session:
+        session = analyze_session(payload.approved, payload.session)
+        result["signals"] = list(
+            dict.fromkeys(result.get("signals", []) + session["comparison"].get("signals", []))
+        )
+        result["runtimeFindings"] = session["runtimeFindings"]
+        result["timeline"] = session["timeline"]
+        if session["status"] == "fail":
+            result["status"] = "fail"
     findings: list[dict[str, Any]] = []
     if payload.policy:
         findings.extend(evaluate_policy(payload.approved, payload.observed, result, payload.policy))
     if findings:
         result["policyFindings"] = findings
         result["status"] = "fail"
-    if payload.session:
-        session = analyze_session(payload.approved, payload.session)
-        result["runtimeFindings"] = session["runtimeFindings"]
-        result["timeline"] = session["timeline"]
-        if session["status"] == "fail":
-            result["status"] = "fail"
     all_findings = result.get("policyFindings", []) + result.get("runtimeFindings", [])
     score = 4 if result["status"] == "pass" else min(99, 48 + len(result["changes"]) * 10 + len(all_findings) * 18)
     result["riskScore"] = score
